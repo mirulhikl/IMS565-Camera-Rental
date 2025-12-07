@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lensa Kita - Checkout</title>
+    <link rel="icon" type="image/x-icon" href="img/logo.jpg">
+
+    <!-- Bootstrap & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&display=swap" rel="stylesheet">
+
+    <!-- CSS ASING -->
+    <link rel="stylesheet" href="checkout.css">
+</head>
+
+<body class="d-flex flex-column min-vh-100">
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="dashboard.html">Lensa Kita</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="dashboardDropdown" data-bs-toggle="dropdown">
+                            Dashboard
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="dashboard.html">Dashboard</a></li>
+                            <li><a class="dropdown-item" href="users.html">User List</a></li>
+                            <li><a class="dropdown-item" href="stock.html">Stock Overview</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="catalog.html">Catalog</a></li>
+                    <li class="nav-item"><a class="nav-link" href="checkout.html">Checkout</a></li>
+                    <li class="nav-item"><a class="nav-link text-danger" href="#" onclick="handleLogout()">Logout</a></li>
+                    <li class="nav-item ms-3">
+                        <button class="btn btn-outline-light btn-sm rounded-circle" id="darkModeToggle">
+                            <i class="bi bi-moon-stars-fill" id="darkModeIcon"></i>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+<!-- CHECKOUT -->
+<main class="flex-grow-1 d-flex align-items-center justify-content-center">
+    <div class="container">
+        <div class="col-lg-9 mx-auto">
+
+            <div class="card p-4 shadow-lg">
+
+                <h2 class="text-center mb-4">Checkout Summary</h2>
+
+                <!-- Add Camera Button (Right Aligned) -->
+                <div class="checkout-add-camera">
+                    <button class="btn btn-primary"
+                            data-bs-toggle="modal"
+                            data-bs-target="#addCameraModal">
+                        + Add Camera
+                    </button>
+                </div>
+
+                <div class="table-responsive mt-4">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Camera</th>
+                                <th>Days</th>
+                                <th>Price</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="checkoutBody"></tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="2"><strong>Total</strong></td>
+                                <td><strong id="totalPrice">RM 0</strong></td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <!-- Confirm Booking Button -->
+                <button class="confirm-booking-btn btn btn-primary w-100 mt-3" onclick="confirmBooking()">
+                    Confirm Booking
+                </button>
+
+            </div>
+
+        </div>
+    </div>
+</main>
+
+<!-- ADD CAMERA MODAL -->
+<div class="modal fade" id="addCameraModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Add Camera</h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <label class="form-label">Choose Camera</label>
+                <select class="form-select" id="addCameraName">
+                    <option value="" disabled selected>Select camera</option>
+                    <option value="Canon EOS R6" data-price="150">Canon EOS R5 — RM150</option>
+                    <option value="Sony A7III" data-price="120">Sony Alpha A7III — RM120</option>
+                    <option value="Nikon Z6 II" data-price="130">Nikon Z6 II — RM130</option>
+                    <option value="Fuji X-T2" data-price="110">Fuji X-T4 — RM110</option>
+                </select>
+
+                <label class="form-label mt-3">Days</label>
+                <input type="number" class="form-control" id="addRentalDays" min="1" value="1">
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-primary w-100" onclick="addCamera()">Add</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- EDIT CAMERA MODAL -->
+<div class="modal fade" id="editCameraModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Camera</h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <label class="form-label">Camera</label>
+                <select class="form-select" id="editCameraName">
+                    <option value="Canon EOS R6" data-price="150">Canon EOS R6</option>
+                    <option value="Sony A7III" data-price="120">Sony A7III</option>
+                    <option value="Nikon Z6 II" data-price="130">Nikon Z6 II</option>
+                    <option value="Fuji X-T2" data-price="110">Fuji X-T2</option>
+                </select>
+
+                <label class="form-label mt-3">Days</label>
+                <input type="number" class="form-control" id="editRentalDays" min="1">
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-warning w-100" onclick="updateCamera()">Save</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- ERROR MODAL -->
+<div class="modal fade" id="errorModal">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content text-center p-4">
+            <h5 class="text-danger">Oops!</h5>
+            <p id="errorMessage" class="mt-2"></p>
+            <button class="btn btn-secondary mt-3" data-bs-dismiss="modal">OK</button>
+        </div>
+    </div>
+</div>
+
+<!-- SUCCESS MODAL -->
+<div class="modal fade" id="successModal">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content text-center p-4">
+            <h4 class="text-success">Booking Successful</h4>
+            <p>Your camera has been reserved.</p>
+            <a href="dashboard.html" class="btn btn-secondary mt-3">Return Dashboard</a>
+        </div>
+    </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="py-4 mt-5">
+    <div class="container text-center">
+        <p class="mb-1">&copy; 2025 LensaKita. All rights reserved.</p>
+        <p>Email: <a href="mailto:support@lensakita.com">support@lensakita.com</a> | Telephone: <a href="https://wa.me/60177414139?text=NakRentalCamera">+60 12-345 6789</a></p>
+        <div class="social-icons mt-2 d-flex justify-content-center gap-3">
+            <a href="https://www.facebook.com/share/16pXq4uiv5/?mibextid=wwXIfr" target="_blank" style="text-decoration: none; color: inherit;">
+                <i class="bi bi-facebook"></i>
+            </a>
+            <a href="https://www.instagram.com/amarjem/" target="_blank" style="text-decoration: none; color: inherit;">
+                <i class="bi bi-instagram"></i>
+            </a>
+            <a href="https://x.com/casjdi6?t=Wpt8LqrUGR4MUdjBLy0F1g&s=08" target="_blank" style="text-decoration: none; color: inherit;">
+                <i class="bi bi-twitter"></i>
+            </a>
+        </div>
+    </div>
+</footer>
+
+<!-- LOGOUT POPUP -->
+<div class="modal fade" id="logoutModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content text-center p-4">
+          <i class="bi bi-box-arrow-right text-danger" style="font-size: 3rem;"></i>
+          <h5 class="mt-3 fw-bold">Logging Out...</h5>
+          <p class="mb-2">Please wait a moment</p>
+      </div>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+// ELEMENTS
+const htmlEl = document.documentElement;
+const darkModeBtn = document.getElementById('darkModeToggle');
+const darkIcon = document.getElementById('darkModeIcon');
+
+const addCameraName = document.getElementById("addCameraName");
+const addRentalDays = document.getElementById("addRentalDays");
+const editCameraName = document.getElementById("editCameraName");
+const editRentalDays = document.getElementById("editRentalDays");
+const checkoutBody = document.getElementById("checkoutBody");
+const totalPrice = document.getElementById("totalPrice");
+
+let cart = [];
+let editIndex = -1;
+
+// DARK MODE TOGGLE
+document.addEventListener('DOMContentLoaded', () => {
+    const storedTheme = localStorage.getItem('theme');
+    if (storedTheme) {
+        htmlEl.setAttribute('data-bs-theme', storedTheme);
+        darkIcon.className = storedTheme === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+    }
+});
+
+darkModeBtn.addEventListener('click', () => {
+    const isDark = htmlEl.getAttribute('data-bs-theme') === 'dark';
+    const newTheme = isDark ? 'light' : 'dark';
+    htmlEl.setAttribute('data-bs-theme', newTheme);
+    darkIcon.className = newTheme === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+    localStorage.setItem('theme', newTheme);
+});
+
+// NEW LOGOUT POPUP FUNCTION
+function handleLogout() {
+    const logoutPopup = new bootstrap.Modal(document.getElementById('logoutModal'));
+    logoutPopup.show();
+
+    setTimeout(() => {
+        window.location.href = "index.html";
+    }, 1800);
+}
+
+// SHOW ERROR
+function showError(message) {
+    document.getElementById("errorMessage").innerText = message;
+    new bootstrap.Modal(errorModal).show();
+}
+
+// RENDER TABLE
+function renderTable() {
+    checkoutBody.innerHTML = "";
+    let total = 0;
+
+    cart.forEach((item, index) => {
+        total += item.price * item.days;
+        checkoutBody.innerHTML += `
+            <tr>
+                <td>${item.name}</td>
+                <td>${item.days}</td>
+                <td>RM ${item.price * item.days}</td>
+                <td class="text-end">
+                    <button class="btn btn-sm btn-warning" onclick="openEdit(${index})">Edit</button>
+                    <button class="btn btn-sm btn-danger" onclick="removeCamera(${index})">Remove</button>
+                </td>
+            </tr>`;
+    });
+
+    totalPrice.innerText = "RM " + total;
+}
+
+// ADD CAMERA
+function addCamera() {
+    if (!addCameraName.value) {
+        showError("Please select a camera before adding.");
+        return;
+    }
+
+    if(cart.some(item => item.name === addCameraName.value)) {
+        showError("This camera is already in your checkout.");
+        return;
+    }
+
+    let price = addCameraName.selectedOptions[0].dataset.price;
+
+    cart.push({
+        name: addCameraName.value,
+        price: parseInt(price),
+        days: parseInt(addRentalDays.value)
+    });
+
+    addCameraName.selectedOptions[0].disabled = true;
+    addCameraName.value = "";
+
+    renderTable();
+    bootstrap.Modal.getInstance(addCameraModal).hide();
+}
+
+// EDIT CAMERA
+function openEdit(index) {
+    editIndex = index;
+    editCameraName.value = cart[index].name;
+    editRentalDays.value = cart[index].days;
+
+    document.querySelectorAll("#editCameraName option").forEach(opt => opt.disabled = false);
+
+    cart.forEach((item, idx) => {
+        if (idx !== index) {
+            let opt = document.querySelector(`#editCameraName option[value='${item.name}']`);
+            if (opt) opt.disabled = true;
+        }
+    });
+
+    new bootstrap.Modal(editCameraModal).show();
+}
+
+function updateCamera() {
+    let option = editCameraName.selectedOptions[0];
+
+    if(cart.some((item, idx) => idx !== editIndex && item.name === option.value)) {
+        showError("This camera is already in your checkout.");
+        return;
+    }
+
+    cart[editIndex] = {
+        name: option.value,
+        price: parseInt(option.dataset.price),
+        days: parseInt(editRentalDays.value)
+    };
+
+    renderTable();
+    bootstrap.Modal.getInstance(editCameraModal).hide();
+}
+
+// REMOVE CAMERA
+function removeCamera(index) {
+    let removed = cart[index];
+    cart.splice(index, 1);
+
+    let opt = document.querySelector(`#addCameraName option[value='${removed.name}']`);
+    if (opt) opt.disabled = false;
+
+    renderTable();
+}
+
+  // ✅ Highlight active navbar link
+    document.querySelectorAll('.nav-link').forEach(link => {
+        if (link.href === window.location.href) {
+            link.classList.add('active-page');
+        }
+    });
+
+// CONFIRM BOOKING
+function confirmBooking() {
+    if (cart.length === 0) {
+        showError("Your checkout list is empty.");
+        return;
+    }
+    new bootstrap.Modal(successModal).show();
+}
+</script>
+
+</body>
+</html>

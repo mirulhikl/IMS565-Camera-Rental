@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lensa Kita - User Management</title>
+    <link rel="icon" type="image/x-icon" href="img/logo.jpg">
+
+    <!-- Bootstrap & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&display=swap" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="users.css">
+
+    <style>
+        .user-management {
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        [data-bs-theme='light'] .user-management {
+            background-color: rgba(255, 255, 255, 0.9);
+            color: #000;
+        }
+
+        [data-bs-theme='dark'] .user-management {
+            background-color: rgba(0, 0, 0, 0.85);
+            color: #fff;
+        }
+
+        .nav-link.active-page {
+            color: #e63946 !important;
+            font-weight: 700 !important;
+            border-bottom: 2px solid #e63946;
+            padding-bottom: 3px;
+        }
+
+        .dropdown-item.active-page {
+            background-color: rgba(230, 57, 70, 0.2);
+            color: #e63946 !important;
+            font-weight: 600;
+        }
+
+        .popup-bg {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+        }
+
+        .popup-bg.show {
+            display: block;
+        }
+
+        .popup {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #fff;
+            padding: 25px;
+            border-radius: 12px;
+            z-index: 1000;
+            width: 300px;
+            max-width: 90%;
+        }
+
+        .popup.show {
+            display: block;
+        }
+
+        .error-msg {
+            color: red;
+            display: none;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="dashboard.html">Lensa Kita</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="dashboardDropdown" data-bs-toggle="dropdown">
+                            Dashboard
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="dashboard.html">Dashboard</a></li>
+                            <li><a class="dropdown-item" href="users.html">User List</a></li>
+                            <li><a class="dropdown-item" href="stock.html">Stock Overview</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="catalog.html">Catalog</a></li>
+                    <li class="nav-item"><a class="nav-link" href="checkout.html">Checkout</a></li>
+                    <li class="nav-item"><a class="nav-link text-danger" href="#" onclick="handleLogout()">Logout</a></li>
+                    <li class="nav-item ms-3">
+                        <button class="btn btn-outline-light btn-sm rounded-circle" id="darkModeToggle">
+                            <i class="bi bi-moon-stars-fill" id="darkModeIcon"></i>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- TITLE + SEARCH -->
+    <div class="container my-4 user-management d-flex justify-content-between align-items-center">
+        <h2 class="fw-bold mb-0">User Management</h2>
+        <div class="d-flex">
+            <input type="text" id="searchUser" class="form-control me-2" placeholder="Search Users..." style="min-width:200px;">
+            <button class="btn btn-primary" onclick="openAddUserPopup()">
+                <i class="bi bi-person-plus"></i> Add User
+            </button>
+        </div>
+    </div>
+
+    <!-- USERS TABLE -->
+    <div class="container table-wrapper">
+        <table class="table table-striped table-bordered mt-3">
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th style="width: 150px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="userTableBody"></tbody>
+        </table>
+    </div>
+
+    <!-- POPUPS -->
+    <div class="popup-bg" id="popupBg"></div>
+
+    <!-- Add User Popup -->
+    <div class="popup" id="addUserPopup">
+        <h5>Add New User</h5>
+        <input class="form-control my-1" id="newName" placeholder="Name">
+        <input class="form-control my-1" id="newEmail" placeholder="Email">
+        <input class="form-control my-1" id="newPhone" placeholder="Phone">
+        <p class="error-msg" id="addError">All fields are required!</p>
+        <button class="btn btn-primary mt-2" onclick="addUser()">Save</button>
+        <button class="btn btn-secondary mt-2" onclick="closeAddUserPopup()">Cancel</button>
+    </div>
+
+    <!-- Edit User Popup -->
+    <div class="popup" id="editUserPopup">
+        <h5>Edit User</h5>
+        <input class="form-control my-1" id="editName" placeholder="Name">
+        <input class="form-control my-1" id="editEmail" placeholder="Email">
+        <input class="form-control my-1" id="editPhone" placeholder="Phone">
+        <p class="error-msg" id="editError">All fields are required!</p>
+        <button class="btn btn-success mt-2" onclick="saveEdit()">Save Changes</button>
+        <button class="btn btn-secondary mt-2" onclick="closeEditUserPopup()">Cancel</button>
+    </div>
+
+    <!-- Delete User Popup -->
+    <div class="popup" id="deleteUserPopup">
+        <h5>Are you sure you want to delete?</h5>
+        <button class="btn btn-danger mt-2" id="confirmDeleteBtn">Delete</button>
+        <button class="btn btn-secondary mt-2" onclick="closeDeletePopup()">Cancel</button>
+    </div>
+
+    <!-- Success Popup -->
+    <div class="popup" id="successPopup">
+        <h5 id="successText"></h5>
+    </div>
+
+    <!-- FOOTER -->
+<footer class="py-4 mt-5">
+    <div class="container text-center">
+        <p class="mb-1">&copy; 2025 LensaKita. All rights reserved.</p>
+        <p>Email: <a href="mailto:support@lensakita.com">support@lensakita.com</a> | Telephone: <a href="https://wa.me/60177414139?text=NakRentalCamera">+60 12-345 6789</a></p>
+        <div class="social-icons mt-2 d-flex justify-content-center gap-3">
+            <a href="https://www.facebook.com/share/16pXq4uiv5/?mibextid=wwXIfr" target="_blank" style="text-decoration: none; color: inherit;">
+                <i class="bi bi-facebook"></i>
+            </a>
+            <a href="https://www.instagram.com/amarjem/" target="_blank" style="text-decoration: none; color: inherit;">
+                <i class="bi bi-instagram"></i>
+            </a>
+            <a href="https://x.com/casjdi6?t=Wpt8LqrUGR4MUdjBLy0F1g&s=08" target="_blank" style="text-decoration: none; color: inherit;">
+                <i class="bi bi-twitter"></i>
+            </a>
+        </div>
+    </div>
+</footer>
+
+    <!-- Logout Modal -->
+    <div class="modal fade" id="logoutModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content text-center p-4">
+                <i class="bi bi-box-arrow-right text-danger" style="font-size: 3rem;"></i>
+                <h5 class="mt-3 fw-bold">Logging Out...</h5>
+                <p class="mb-2">Please wait a moment</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        const htmlEl = document.documentElement;
+        const darkModeBtn = document.getElementById('darkModeToggle');
+        const darkIcon = document.getElementById('darkModeIcon');
+        const dashboardNav = document.getElementById('dashboardDropdown');
+        const popupBg = document.getElementById("popupBg");
+
+        // DARK MODE
+        darkModeBtn.addEventListener('click', () => {
+            const isDark = htmlEl.getAttribute('data-bs-theme') === 'dark';
+            const newTheme = isDark ? 'light' : 'dark';
+            htmlEl.setAttribute('data-bs-theme', newTheme);
+            darkIcon.className = newTheme === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+            localStorage.setItem('theme', newTheme);
+        });
+
+        // LOGOUT
+        function handleLogout() {
+            const logoutPopup = new bootstrap.Modal(document.getElementById('logoutModal'));
+            logoutPopup.show();
+            setTimeout(() => window.location.href = "index.html", 1800);
+        }
+
+        // POPUP FUNCTIONS
+        function showPopup(popup) { popup.classList.add("show"); popupBg.classList.add("show"); }
+        function hidePopup(popup) { popup.classList.remove("show"); popupBg.classList.remove("show"); }
+
+        // =========================
+        // USERS CRUD WITH LOCALSTORAGE FIX
+        // =========================
+        let users = JSON.parse(localStorage.getItem("users"));
+        if (!users) { users = []; localStorage.setItem("users", JSON.stringify(users)); }
+        let editingIndex = null;
+        let deletingIndex = null;
+
+        function openAddUserPopup() {
+            document.getElementById("newName").value = "";
+            document.getElementById("newEmail").value = "";
+            document.getElementById("newPhone").value = "";
+            document.getElementById("addError").style.display = "none";
+            showPopup(document.getElementById("addUserPopup"));
+        }
+
+        function closeAddUserPopup() { hidePopup(document.getElementById("addUserPopup")); }
+
+        function addUser() {
+            const name = document.getElementById("newName").value.trim();
+            const email = document.getElementById("newEmail").value.trim();
+            const phone = document.getElementById("newPhone").value.trim();
+            if (!name || !email || !phone) { document.getElementById("addError").style.display = "block"; return; }
+            users.push({ name, email, phone });
+            localStorage.setItem("users", JSON.stringify(users));
+            loadUsers();
+            closeAddUserPopup();
+            showSuccess("User Added Successfully!");
+        }
+
+        function editUser(index) {
+            editingIndex = index;
+            const u = users[index];
+            document.getElementById("editName").value = u.name;
+            document.getElementById("editEmail").value = u.email;
+            document.getElementById("editPhone").value = u.phone;
+            document.getElementById("editError").style.display = "none";
+            showPopup(document.getElementById("editUserPopup"));
+        }
+
+        function closeEditUserPopup() { hidePopup(document.getElementById("editUserPopup")); }
+
+        function saveEdit() {
+            const name = document.getElementById("editName").value.trim();
+            const email = document.getElementById("editEmail").value.trim();
+            const phone = document.getElementById("editPhone").value.trim();
+            if (!name || !email || !phone) { document.getElementById("editError").style.display = "block"; return; }
+            users[editingIndex] = { name, email, phone };
+            localStorage.setItem("users", JSON.stringify(users));
+            loadUsers();
+            closeEditUserPopup();
+            showSuccess("User Updated Successfully!");
+        }
+
+        function confirmDelete(index) { deletingIndex = index; showPopup(document.getElementById("deleteUserPopup")); }
+        function closeDeletePopup() { hidePopup(document.getElementById("deleteUserPopup")); }
+        document.getElementById("confirmDeleteBtn").onclick = () => {
+            users.splice(deletingIndex, 1);
+            localStorage.setItem("users", JSON.stringify(users));
+            loadUsers();
+            closeDeletePopup();
+            showSuccess("User Deleted Successfully!");
+        }
+
+        function showSuccess(msg) {
+            document.getElementById("successText").innerText = msg;
+            const popup = document.getElementById("successPopup");
+            showPopup(popup);
+            setTimeout(() => hidePopup(popup), 1200);
+        }
+
+        function loadUsers() {
+            const table = document.getElementById("userTableBody");
+            table.innerHTML = "";
+            users.forEach((u, i) => {
+                table.innerHTML += `
+                <tr>
+                    <td>${i + 1}</td>
+                    <td>${u.name}</td>
+                    <td>${u.email}</td>
+                    <td>${u.phone}</td>
+                    <td>
+                        <button class="btn-edit btn-sm" onclick="editUser(${i})"><i class="bi bi-pencil"></i></button>
+                        <button class="btn-delete btn-sm" onclick="confirmDelete(${i})"><i class="bi bi-trash"></i></button>
+                    </td>
+                </tr>`;
+            });
+        }
+
+        // SEARCH
+        const searchInput = document.getElementById('searchUser');
+        searchInput.addEventListener('input', () => {
+            const term = searchInput.value.toLowerCase();
+            document.querySelectorAll('#userTableBody tr').forEach(row => {
+                const name = row.cells[1].textContent.toLowerCase();
+                const email = row.cells[2].textContent.toLowerCase();
+                const phone = row.cells[3].textContent.toLowerCase();
+                row.style.display = (name.includes(term) || email.includes(term) || phone.includes(term)) ? '' : 'none';
+            });
+        });
+
+        // =========================
+        // NAVBAR ACTIVE LINK & THEME FIX
+        // =========================
+        document.addEventListener('DOMContentLoaded', () => {
+            const path = window.location.pathname;
+            const page = path.split("/").pop();
+
+            // Clear previous active classes
+            document.querySelectorAll('.nav-link, .dropdown-item').forEach(el => el.classList.remove('active-page'));
+
+            // Main nav links
+            document.querySelectorAll('.nav-link').forEach(link => {
+                if(link.getAttribute('href') === page) link.classList.add('active-page');
+            });
+
+            // Dashboard dropdown
+            const dropdownItems = document.querySelectorAll('#dashboardDropdown + .dropdown-menu .dropdown-item');
+            dropdownItems.forEach(item => {
+                if(item.getAttribute('href') === page) {
+                    item.classList.add('active-page');
+                    dashboardNav.classList.add('active-page');
+                    dashboardNav.textContent = item.textContent;
+                }
+            });
+
+            // Load users
+            loadUsers();
+
+            // Apply saved theme immediately
+            const storedTheme = localStorage.getItem('theme');
+            if(storedTheme) {
+                htmlEl.setAttribute('data-bs-theme', storedTheme);
+                darkIcon.className = storedTheme === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+            }
+        });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

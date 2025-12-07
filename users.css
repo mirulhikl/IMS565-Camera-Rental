@@ -1,0 +1,322 @@
+/* =========================
+   CHECKOUT / BOOKING
+   ========================= */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    color: var(--bs-body-color);
+    background: url('img/kl.jpg') no-repeat center center fixed;
+    background-size: cover;
+}
+
+.navbar {
+    width: 100%;
+    padding: 1rem 0;
+    transition: background-color 0.3s, color 0.3s;
+    z-index: 1000;
+}
+
+/* -------------------------
+   NAVBAR LIGHT MODE
+------------------------- */
+[data-bs-theme='light'] .navbar {
+    background-color: #ffffff !important;
+    color: #212529 !important;
+}
+[data-bs-theme='light'] .navbar-brand { font-family: "Caveat", cursive; font-size: 2rem; }
+[data-bs-theme='light'] .nav-link { color: #212529 !important; font-weight: 500; }
+[data-bs-theme='light'] .nav-link:hover { color: #e63946 !important; }
+[data-bs-theme='light'] .navbar-toggler { border-color: rgba(0,0,0,0.1); }
+[data-bs-theme='light'] .navbar-toggler-icon { filter: invert(1) grayscale(100%) brightness(0); }
+
+/* -------------------------
+   NAVBAR DARK MODE
+------------------------- */
+[data-bs-theme='dark'] .navbar {
+    background-color: #1a1a1a !important;
+    color: #f5f5f5 !important;
+}
+[data-bs-theme='dark'] .navbar-brand { font-family: "Caveat", cursive; font-size: 2rem; }
+[data-bs-theme='dark'] .nav-link { color: rgba(245,245,245,0.8) !important; }
+[data-bs-theme='dark'] .nav-link:hover { color: #ffffff !important; }
+[data-bs-theme='dark'] .navbar-toggler { border-color: rgba(255,255,255,0.1); }
+[data-bs-theme='dark'] .navbar-toggler-icon { filter: invert(0); }
+
+.nav-link.active-page {
+    color: #e63946 !important;
+    font-weight: 700 !important;
+    border-bottom: 2px solid #e63946;
+    padding-bottom: 3px;
+}
+
+/* -------------------------
+   DARK/LIGHT MODE TOGGLE BUTTON
+------------------------- */
+#darkModeToggle {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    background-color: transparent;
+    transition: background-color 0.3s, color 0.3s, border 0.3s;
+    cursor: pointer;
+}
+
+[data-bs-theme='light'] #darkModeToggle {
+    background-color: #212529;
+    color: #fff;
+    border-color: #212529;
+}
+
+[data-bs-theme='dark'] #darkModeToggle {
+    background-color: #f5f5f5;
+    color: #212529;
+    border-color: #f5f5f5;
+}
+
+#darkModeToggle:hover {
+    filter: brightness(0.85);
+}
+
+/* ======================================================
+   USERS TABLE + CRUD UI (TAMBAHAN)
+   ====================================================== */
+
+/* Table container */
+.table-wrapper {
+    background: rgba(255, 255, 255, 0.9);
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    animation: fadeUp 0.6s ease;
+}
+
+[data-bs-theme='dark'] .table-wrapper {
+    background: rgba(20, 20, 20, 0.85);
+}
+
+/* Table look */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    overflow: hidden;
+}
+
+table thead {
+    background: #e63946;
+    color: #fff;
+}
+
+table thead th {
+    padding: 12px;
+    text-align: left;
+    font-size: 1rem;
+}
+
+table tbody tr {
+    backdrop-filter: blur(3px);
+    transition: 0.3s;
+}
+
+table tbody tr:hover {
+    background: rgba(230, 57, 70, 0.1);
+    transform: translateX(4px);
+}
+
+table td {
+    padding: 10px 12px;
+}
+
+/* Buttons */
+.btn-add {
+    background: #e63946;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 8px;
+    border: none;
+    transition: 0.3s;
+}
+
+.btn-add:hover {
+    background: #b42733;
+}
+
+.btn-edit {
+    background: #0077b6;
+    color: #fff;
+    padding: 6px 12px;
+    border: none;
+    border-radius: 5px;
+    transition: 0.3s;
+}
+
+.btn-edit:hover {
+    background: #005f8c;
+}
+
+.btn-delete {
+    background: #d00000;
+    color: #fff;
+    padding: 6px 12px;
+    border: none;
+    border-radius: 5px;
+    transition: 0.3s;
+}
+
+.btn-delete:hover {
+    background: #a00000;
+}
+
+/* User Management container */
+[data-bs-theme='light'] .container.user-management {
+    background-color: rgba(255, 255, 255, 0.9);
+    padding: 20px;
+    border-radius: 15px;
+}
+
+[data-bs-theme='dark'] .container.user-management {
+    background-color: rgba(0, 0, 0, 0.85);
+    padding: 20px;
+    border-radius: 15px;
+    color: #fff;
+}
+
+/* Popup modal center */
+.popup-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    pointer-events: none;
+    transition: 0.3s;
+    z-index: 1050;
+}
+
+.popup-bg.show {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.popup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.8);
+    background: #fff;
+    border-radius: 15px;
+    padding: 25px 30px;
+    width: 380px;
+    max-width: 90%;
+    z-index: 1100;
+    opacity: 0;
+    pointer-events: none;
+    transition: 0.3s ease;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+[data-bs-theme='dark'] .popup {
+    background: #222;
+    color: #fff;
+}
+
+/* Show popup */
+.popup.show {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(-50%, -50%) scale(1);
+}
+
+/* Popup title */
+.popup h5 {
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+/* Popup input fields */
+.popup input.form-control {
+    margin-bottom: 12px;
+    width: 100%;
+    text-align: center;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 1rem;
+    transition: 0.3s;
+}
+
+[data-bs-theme='dark'] .popup input.form-control {
+    background: #333;
+    color: #fff;
+    border: 1px solid #555;
+}
+
+.popup input.form-control:focus {
+    outline: none;
+    border-color: #e63946;
+    box-shadow: 0 0 5px rgba(230,57,70,0.5);
+}
+
+/* Popup buttons */
+.popup .btn {
+    width: 100%;
+    margin-top: 10px;
+    padding: 10px 0;
+    font-size: 1rem;
+    border-radius: 8px;
+}
+
+/* Optional error message */
+.popup .error-msg {
+    color: red;
+    font-size: 0.9rem;
+    text-align: center;
+    margin-top: 5px;
+    display: none;
+}
+footer {
+    transition: background-color 0.3s, color 0.3s;
+}
+[data-bs-theme='light'] footer {
+    background-color: #f8f9fa;
+    color: #212529;
+}
+[data-bs-theme='light'] footer a,
+[data-bs-theme='light'] footer a[href^="mailto"],
+[data-bs-theme='light'] footer a[href^="tel"],
+[data-bs-theme='light'] footer .social-icons i {
+    color: #212529 !important;
+}
+[data-bs-theme='light'] footer a:hover,
+[data-bs-theme='light'] footer .social-icons i:hover {
+    color: #e63946 !important;
+}
+
+[data-bs-theme='dark'] footer {
+    background-color: #1a1a1a;
+    color: #f5f5f5;
+}
+[data-bs-theme='dark'] footer a,
+[data-bs-theme='dark'] footer a[href^="mailto"],
+[data-bs-theme='dark'] footer a[href^="tel"],
+[data-bs-theme='dark'] footer .social-icons i {
+    color: #f5f5f5 !important;
+}
+[data-bs-theme='dark'] footer a:hover,
+[data-bs-theme='dark'] footer .social-icons i:hover {
+    color: #ff6b6b !important;
+}
+
+/* Animation for table wrapper */
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+}

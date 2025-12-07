@@ -1,0 +1,261 @@
+/* =========================
+   CHECKOUT / BOOKING
+   ========================= */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    color: var(--bs-body-color);
+    background: url('img/kl.jpg') no-repeat center center fixed;
+    background-size: cover;
+}
+
+.navbar {
+    width: 100%;
+    padding: 1rem 0;
+    transition: background-color 0.3s, color 0.3s;
+    z-index: 1000;
+}
+
+/* -------------------------
+   NAVBAR LIGHT MODE
+------------------------- */
+[data-bs-theme='light'] .navbar {
+    background-color: #ffffff !important;
+    color: #212529 !important;
+}
+[data-bs-theme='light'] .navbar-brand { font-family: "Caveat", cursive; font-size: 2rem; }
+[data-bs-theme='light'] .nav-link { color: #212529 !important; font-weight: 500; }
+[data-bs-theme='light'] .nav-link:hover { color: #e63946 !important; }
+[data-bs-theme='light'] .navbar-toggler { border-color: rgba(0,0,0,0.1); }
+[data-bs-theme='light'] .navbar-toggler-icon { filter: invert(1) grayscale(100%) brightness(0); }
+
+/* -------------------------
+   NAVBAR DARK MODE
+------------------------- */
+[data-bs-theme='dark'] .navbar {
+    background-color: #1a1a1a !important;
+    color: #f5f5f5 !important;
+}
+[data-bs-theme='dark'] .navbar-brand { font-family: "Caveat", cursive; font-size: 2rem; }
+[data-bs-theme='dark'] .nav-link { color: rgba(245,245,245,0.8) !important; }
+[data-bs-theme='dark'] .nav-link:hover { color: #ffffff !important; }
+[data-bs-theme='dark'] .navbar-toggler { border-color: rgba(255,255,255,0.1); }
+[data-bs-theme='dark'] .navbar-toggler-icon { filter: invert(0); }
+
+.nav-link.active-page {
+    color: #e63946 !important;   /* warna merah untuk active */
+    font-weight: 700 !important;
+    border-bottom: 2px solid #e63946;
+    padding-bottom: 3px;
+}
+
+/* -------------------------
+   DARK/LIGHT MODE TOGGLE BUTTON
+------------------------- */
+#darkModeToggle {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    background-color: transparent;
+    transition: background-color 0.3s, color 0.3s, border 0.3s;
+    cursor: pointer;
+}
+
+/* Light Mode: Tombol gelap agar terlihat */
+[data-bs-theme='light'] #darkModeToggle {
+    background-color: #212529;
+    color: #fff;
+    border-color: #212529;
+}
+
+/* Dark Mode: Tombol terang agar terlihat */
+[data-bs-theme='dark'] #darkModeToggle {
+    background-color: #f5f5f5;
+    color: #212529;
+    border-color: #f5f5f5;
+}
+
+/* Hover effect */
+#darkModeToggle:hover {
+    filter: brightness(0.85);
+}
+
+/* -------------------------
+   CHECKOUT CONTAINER
+------------------------- */
+.checkout-container {
+    max-width: 900px;
+    margin: 2rem auto;
+    padding: 2rem;
+    border-radius: 18px;
+    backdrop-filter: blur(12px);
+    background-color: rgba(255,255,255,0.9);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+    color: #212529;
+}
+[data-bs-theme='dark'] .checkout-container {
+    background-color: rgba(33,37,41,0.95);
+    color: #f8f9fa;
+}
+
+/* Add Camera Button Align Right */
+.checkout-add-camera {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 1rem;
+}
+
+/* Checkout Table */
+.checkout-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 1.5rem;
+}
+.checkout-table th, .checkout-table td {
+    padding: 0.75rem 1rem;
+    text-align: left;
+}
+.checkout-table th {
+    background-color: rgba(0,0,0,0.05);
+    font-weight: 600;
+}
+[data-bs-theme='dark'] .checkout-table th {
+    background-color: rgba(255,255,255,0.05);
+}
+.checkout-table tr:nth-child(even) { background-color: rgba(0,0,0,0.03); }
+[data-bs-theme='dark'] .checkout-table tr:nth-child(even) { background-color: rgba(255,255,255,0.05); }
+
+.checkout-total-row {
+    font-size: 1.1rem;
+    font-weight: 700;
+    background-color: rgba(255, 99, 71, 0.2);
+}
+[data-bs-theme='dark'] .checkout-total-row {
+    background-color: rgba(255, 99, 71, 0.25);
+}
+
+/* Buttons */
+.checkout-actions .btn {
+    padding: 0.6rem 1.2rem;
+    border-radius: 10px;
+    font-weight: 600;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+/* Confirm Booking Button */
+.confirm-booking-btn {
+    width: 100%;
+    padding: 1rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+    border-radius: 14px;
+    background: linear-gradient(135deg, green, green);
+    border: none;
+    color: #fff;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.confirm-booking-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+}
+
+/* Form Inputs */
+[data-bs-theme='dark'] .input-group-text {
+    background-color: #2b3035;
+    color: #e9ecef;
+    border-color: #495057;
+}
+[data-bs-theme='dark'] .form-control {
+    background-color: #2b3035;
+    border-color: #495057;
+    color: #fff;
+}
+
+/* =========================
+   MODAL STYLING
+   ========================= */
+.modal-backdrop.show { backdrop-filter: blur(6px); background-color: rgba(0, 0, 0, 0.75); }
+.modal-content { border-radius: 18px; animation: modalScaleIn 0.35s ease; }
+.modal-dialog { display: flex; align-items: center; min-height: calc(100vh - 1rem); }
+
+@keyframes modalScaleIn { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
+@keyframes popIcon { 0% { transform: scale(0.6); opacity: 0; } 70% { transform: scale(1.15); } 100% { transform: scale(1); opacity: 1; } }
+
+/* ERROR MODAL */
+#errorModal .modal-content {
+    border-radius: 18px;
+    padding: 2rem;
+    text-align: center;
+    background-color: #ffe6e6; /* Light mode */
+    color: #a80000;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    animation: popIcon 0.35s ease;
+}
+#errorModal h5 { font-size: 1.5rem; font-weight: 700; color: #d80000; }
+#errorModal p { font-size: 1rem; margin-top: 0.5rem; color: #800000; }
+#errorModal .btn-secondary { background-color: #a80000; color: #fff; border: none; }
+#errorModal .btn-secondary:hover { background-color: #ff4b5c; }
+
+/* Dark Mode Error Modal */
+[data-bs-theme='dark'] #errorModal .modal-content { background-color: #3a1a1a; color: #ff9999; }
+[data-bs-theme='dark'] #errorModal h5 { color: #ff4b4b; }
+[data-bs-theme='dark'] #errorModal p { color: #ff9999; }
+[data-bs-theme='dark'] #errorModal .btn-secondary { background-color: #ff4b4b; color: #fff; }
+[data-bs-theme='dark'] #errorModal .btn-secondary:hover { background-color: #ff6b6b; }
+
+/* SUCCESS MODAL */
+#successModal .modal-content {
+    border-radius: 18px;
+    padding: 2rem;
+    text-align: center;
+    background-color: #e6ffe6; /* Light mode */
+    color: #006600;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    animation: popIcon 0.35s ease;
+}
+#successModal h4 { font-size: 1.6rem; font-weight: 700; color: #009900; }
+#successModal p { font-size: 1rem; margin-top: 0.5rem; color: #006600; }
+#successModal .btn {
+    margin-top: 1rem;
+    background-color: #009900;
+    color: white;
+    font-weight: 700;
+    border-radius: 10px;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+#successModal .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,0.25); }
+
+/* Dark Mode Success Modal */
+[data-bs-theme='dark'] #successModal .modal-content { background-color: #1a3a1a; color: #99ff99; }
+[data-bs-theme='dark'] #successModal h4 { color: #4cff4c; }
+[data-bs-theme='dark'] #successModal p { color: #99ff99; }
+[data-bs-theme='dark'] #successModal .btn { background-color: #4cff4c; color: #1a1a1a; }
+[data-bs-theme='dark'] #successModal .btn:hover { background-color: #66ff66; }
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+    .checkout-container { padding: 1rem; }
+    .checkout-table th, .checkout-table td { padding: 0.5rem; font-size: 0.9rem; }
+}
+
+/* FOOTER */
+footer { transition: background-color 0.3s, color 0.3s; }
+[data-bs-theme='light'] footer { background-color: #f8f9fa; color: #212529; }
+[data-bs-theme='light'] footer a,
+[data-bs-theme='light'] footer a[href^="mailto"],
+[data-bs-theme='light'] footer a[href^="tel"],
+[data-bs-theme='light'] footer .social-icons i { color: #212529 !important; }
+[data-bs-theme='light'] footer a:hover,
+[data-bs-theme='light'] footer .social-icons i:hover { color: #e63946 !important; }
+[data-bs-theme='dark'] footer { background-color: #1a1a1a; color: #f5f5f5; }
+[data-bs-theme='dark'] footer a,
+[data-bs-theme='dark'] footer a[href^="mailto"],
+[data-bs-theme='dark'] footer a[href^="tel"],
+[data-bs-theme='dark'] footer .social-icons i { color: #f5f5f5 !important; }
+[data-bs-theme='dark'] footer a:hover,
+[data-bs-theme='dark'] footer .social-icons i:hover { color: #ff6b6b !important; }

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lensa Kita - Login</title>
+    <link rel="icon" type="image/x-icon" href="img/logo.jpg">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="index.css">
+
+    <style>
+        body.login-page {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .floating-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        /* Theme-based background & text */
+        [data-bs-theme="light"] body { background-color: #f8f9fa; color: #212529; }
+        [data-bs-theme="light"] .card { background-color: #ffffff; color: #212529; }
+        [data-bs-theme="dark"] body { background-color: #1a1a1a; color: #f5f5f5; }
+        [data-bs-theme="dark"] .card { background-color: #2b2b2b; color: #f5f5f5; }
+
+        /* Toggle button colors by theme */
+        [data-bs-theme="light"] #darkModeToggle {
+            color: #212529;
+            border-color: #212529;
+            background-color: #ffffff;
+        }
+
+        [data-bs-theme="dark"] #darkModeToggle {
+            color: #f5f5f5;
+            border-color: #f5f5f5;
+            background-color: transparent;
+        }
+    </style>
+</head>
+<body class="login-page">
+
+<!-- Dark Mode Toggle Button -->
+<button type="button" class="floating-toggle btn btn-outline-light btn-sm rounded-circle" id="darkModeToggle" title="Toggle Theme">
+    <i class="bi bi-moon-stars-fill" id="darkModeIcon"></i>
+</button>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-11 col-md-8 col-lg-5">
+            <div class="card shadow-lg">
+                <div class="card-body p-5">
+                    <h3 class="card-title text-center mb-4"><span class="title">Login to Lensa Kita</span></h3>
+                    <form id="loginForm" onsubmit="handleLogin(event)">
+                        <label class="form-label">Username</label>
+                        <div class="input-group mb-3">
+                            <span class="input-group-text"><i class="bi bi-person-fill"></i></span>
+                            <input required id="username" type="text" class="form-control">
+                        </div>
+                        <label class="form-label">Password</label>
+                        <div class="input-group mb-3">
+                            <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                            <input required id="password" type="password" class="form-control">
+                            <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                                <i class="bi bi-eye-fill" id="eyeIcon"></i>
+                            </button>
+                        </div>
+                        <div class="d-grid mt-4">
+                            <button class="btn btn-primary" type="submit">Log In</button>
+                        </div>
+                    </form>
+                    <div class="text-center mt-3 text-muted small">
+                        All rights reserved — Lensa Kita 2025
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Error Modal -->
+<div class="modal fade" id="errorModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content text-center p-4">
+      <h5 class="text-danger">Login Failed</h5>
+      <p id="errorMessage" class="mt-2"></p>
+      <button class="btn btn-secondary mt-3" data-bs-dismiss="modal">OK</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+const htmlEl = document.documentElement;
+const darkModeBtn = document.getElementById('darkModeToggle');
+const darkIcon = document.getElementById('darkModeIcon');
+
+// Load theme from localStorage
+document.addEventListener('DOMContentLoaded', () => {
+    const storedTheme = localStorage.getItem('theme');
+    if (storedTheme) {
+        htmlEl.setAttribute('data-bs-theme', storedTheme);
+        darkIcon.className = storedTheme === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+    }
+});
+
+// Toggle Dark/Light Mode
+darkModeBtn.addEventListener('click', () => {
+    const isDark = htmlEl.getAttribute('data-bs-theme') === 'dark';
+    const newTheme = isDark ? 'light' : 'dark';
+    htmlEl.setAttribute('data-bs-theme', newTheme);
+    darkIcon.className = newTheme === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+    localStorage.setItem('theme', newTheme);
+});
+
+// Toggle password visibility
+document.getElementById('togglePassword').addEventListener('click', () => {
+    const passwordInput = document.getElementById('password');
+    const eyeIcon = document.getElementById('eyeIcon');
+    const type = passwordInput.type === 'password' ? 'text' : 'password';
+    passwordInput.type = type;
+    eyeIcon.classList.toggle('bi-eye-fill');
+    eyeIcon.classList.toggle('bi-eye-slash-fill');
+});
+
+// Admin login with modal error
+function handleLogin(event) {
+    event.preventDefault();
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value.trim();
+    if (username === 'admin@localhost.com' && password === '123456') {
+        window.location.href = 'dashboard.html';
+    } else {
+        document.getElementById('errorMessage').innerText = 'Invalid username or password! Please try again.';
+        new bootstrap.Modal(document.getElementById('errorModal')).show();
+    }
+}
+</script>
+</body>
+</html>

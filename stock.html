@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lensa Kita - Stock Overview</title>
+    <link rel="icon" type="image/x-icon" href="img/logo.jpg">
+
+    <!-- Bootstrap & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&display=swap" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="stock.css">
+
+    <style>
+        /* ===== STATUS BADGES (BARU TAMBAH) ===== */
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: capitalize;
+            display: inline-block;
+        }
+
+        .status-available {
+    background: rgba(34, 197, 94, 0.8); /* boleh tingkatkan opacity supaya contrast lebih jelas */
+    color: #fff; /* teks putih */
+    border: 1px solid #22c55e;
+}
+
+.status-maintenance {
+    background: rgba(234, 179, 8, 0.8);
+    color: #fff;
+    border: 1px solid #facc15;
+}
+
+.status-reserved {
+    background: rgba(239, 68, 68, 0.8);
+    color: #fff;
+    border: 1px solid #ef4444;
+}
+
+
+        /* Navbar style (match dashboard) */
+        .navbar {
+            width: 100%;
+            padding: 1rem 0;
+            transition: background-color 0.3s, color 0.3s;
+            z-index: 1000;
+        }
+
+        [data-bs-theme='light'] .navbar {
+            background-color: #ffffff !important;
+            color: #212529 !important;
+        }
+
+        [data-bs-theme='light'] .navbar-brand {
+            font-family: "Caveat", cursive;
+            font-size: 2rem;
+        }
+
+        [data-bs-theme='light'] .nav-link {
+            color: #212529 !important;
+            font-weight: 500;
+        }
+
+        [data-bs-theme='light'] .nav-link:hover {
+            color: #e63946 !important;
+        }
+
+        [data-bs-theme='light'] .navbar-toggler {
+            border-color: rgba(0, 0, 0, 0.1);
+        }
+
+        [data-bs-theme='light'] .navbar-toggler-icon {
+            filter: invert(1) grayscale(100%) brightness(0);
+        }
+
+        [data-bs-theme='dark'] .navbar {
+            background-color: #1a1a1a !important;
+            color: #f5f5f5 !important;
+        }
+
+        [data-bs-theme='dark'] .navbar-brand {
+            font-family: "Caveat", cursive;
+            font-size: 2rem;
+        }
+
+        [data-bs-theme='dark'] .nav-link {
+            color: rgba(245, 245, 245, 0.8) !important;
+        }
+
+        [data-bs-theme='dark'] .nav-link:hover {
+            color: #ffffff !important;
+        }
+
+        [data-bs-theme='dark'] .navbar-toggler {
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        [data-bs-theme='dark'] .navbar-toggler-icon {
+            filter: invert(0);
+        }
+
+        .nav-link.active-page {
+            color: #e63946 !important;
+            font-weight: 700 !important;
+            border-bottom: 2px solid #e63946;
+            padding-bottom: 3px;
+        }
+
+        .dropdown-item.active-page {
+            background-color: rgba(230, 57, 70, 0.2);
+            color: #e63946 !important;
+            font-weight: 600;
+        }
+
+        /* Stock management box */
+        .user-management {
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        [data-bs-theme='light'] .user-management {
+            background-color: rgba(255, 255, 255, 0.9);
+        }
+
+        [data-bs-theme='dark'] .user-management {
+            background-color: rgba(0, 0, 0, 0.85);
+        }
+
+        /* Table section */
+        .table-wrapper {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        [data-bs-theme='dark'] .table-wrapper {
+            background: rgba(20, 20, 20, 0.85);
+        }
+
+        table thead {
+            background: #e63946;
+            color: white;
+        }
+
+        table tbody tr:hover {
+            background: rgba(230, 57, 70, 0.1);
+        }
+
+        /* Buttons */
+        .btn-add {
+            background: #e63946;
+            color: #fff;
+        }
+
+        .btn-add:hover {
+            background: #b42733;
+        }
+
+        .btn-edit {
+            background: #0077b6;
+            color: #fff;
+        }
+
+        .btn-edit:hover {
+            background: #005f8c;
+        }
+
+        .btn-delete {
+            background: #d00000;
+            color: #fff;
+        }
+
+        .btn-delete:hover {
+            background: #a00000;
+        }
+
+        /* Popup */
+        .popup-bg {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            pointer-events: none;
+            transition: 0.3s;
+            z-index: 1050;
+        }
+
+        .popup-bg.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.8);
+            background: #fff;
+            border-radius: 15px;
+            padding: 25px;
+            width: 380px;
+            opacity: 0;
+            pointer-events: none;
+            transition: 0.3s ease;
+            z-index: 1100;
+        }
+
+        .popup.show {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+            pointer-events: auto;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container">
+        <a class="navbar-brand" href="dashboard.html">Lensa Kita</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto align-items-center">
+
+                <!-- DROPDOWN -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle active-page" href="#" id="dashboardDropdown" data-bs-toggle="dropdown">
+                        Stock Overview
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="dashboard.html">Dashboard</a></li>
+                        <li><a class="dropdown-item" href="users.html">User List</a></li>
+                        <li><a class="dropdown-item active-page" href="stock.html">Stock Overview</a></li>
+                    </ul>
+                </li>
+
+                <li class="nav-item"><a class="nav-link" href="catalog.html">Catalog</a></li>
+                <li class="nav-item"><a class="nav-link" href="checkout.html">Checkout</a></li>
+                <li class="nav-item"><a class="nav-link text-danger" href="#" onclick="handleLogout()">Logout</a></li>
+
+                <li class="nav-item ms-3">
+                    <button class="btn btn-outline-light btn-sm rounded-circle" id="darkModeToggle">
+                        <i class="bi bi-moon-stars-fill" id="darkModeIcon"></i>
+                    </button>
+                </li>
+
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- TITLE + SEARCH -->
+<div class="container my-4 user-management d-flex justify-content-between align-items-center">
+    <h2 class="fw-bold mb-0">Stock Management</h2>
+    <div class="d-flex">
+        <input type="text" id="searchItem" class="form-control me-2" placeholder="Search Items..." style="min-width:200px;">
+        <button class="btn btn-add" onclick="openAddItemPopup()"><i class="bi bi-plus-circle"></i> Add Item</button>
+    </div>
+</div>
+
+<!-- TABLE -->
+<div class="container table-wrapper">
+    <table class="table table-striped table-bordered mt-3">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Item</th>
+                <th>Category</th>
+                <th>Status</th>
+                <th style="width:150px;">Actions</th>
+            </tr>
+        </thead>
+        <tbody id="stockTableBody"></tbody>
+    </table>
+</div>
+
+<!-- POPUPS -->
+<div class="popup-bg" id="popupBg"></div>
+
+<div class="popup" id="addItemPopup">
+    <h5>Add New Item</h5>
+    <input class="form-control" id="newItemName" placeholder="Item Name">
+    <input class="form-control" id="newCategory" placeholder="Category">
+    <select class="form-select" id="newStatus">
+        <option value="available">Available</option>
+        <option value="maintenance">Maintenance</option>
+        <option value="reserved">Reserved</option>
+    </select>
+    <p class="error-msg text-danger" id="addError" style="display:none;">All fields required!</p>
+    <button class="btn btn-add mt-2" onclick="addItem()">Save</button>
+    <button class="btn btn-secondary mt-2" onclick="closeAddItemPopup()">Cancel</button>
+</div>
+
+<div class="popup" id="editItemPopup">
+    <h5>Edit Item</h5>
+    <input class="form-control" id="editItemName">
+    <input class="form-control" id="editCategory">
+    <select class="form-select" id="editStatus">
+        <option value="available">Available</option>
+        <option value="maintenance">Maintenance</option>
+        <option value="reserved">Reserved</option>
+    </select>
+    <p class="error-msg text-danger" id="editError" style="display:none;">All fields required!</p>
+    <button class="btn btn-success mt-2" onclick="saveEditItem()">Save Changes</button>
+    <button class="btn btn-secondary mt-2" onclick="closeEditItemPopup()">Cancel</button>
+</div>
+
+<div class="popup" id="deleteItemPopup">
+    <h5>Confirm Delete?</h5>
+    <button class="btn btn-delete w-100 mt-2" id="confirmDeleteItemBtn">Delete</button>
+    <button class="btn btn-secondary w-100 mt-2" onclick="closeDeleteItemPopup()">Cancel</button>
+</div>
+
+<!-- SUCCESS POPUP -->
+<div class="popup" id="successPopup">
+    <h5 id="successText"></h5>
+</div>
+
+    <!-- FOOTER -->
+<footer class="py-4 mt-5">
+    <div class="container text-center">
+        <p class="mb-1">&copy; 2025 LensaKita. All rights reserved.</p>
+        <p>Email: <a href="mailto:support@lensakita.com">support@lensakita.com</a> | Telephone: <a href="https://wa.me/60177414139?text=NakRentalCamera">+60 12-345 6789</a></p>
+        <div class="social-icons mt-2 d-flex justify-content-center gap-3">
+            <a href="https://www.facebook.com/share/16pXq4uiv5/?mibextid=wwXIfr" target="_blank" style="text-decoration: none; color: inherit;">
+                <i class="bi bi-facebook"></i>
+            </a>
+            <a href="https://www.instagram.com/amarjem/" target="_blank" style="text-decoration: none; color: inherit;">
+                <i class="bi bi-instagram"></i>
+            </a>
+            <a href="https://x.com/casjdi6?t=Wpt8LqrUGR4MUdjBLy0F1g&s=08" target="_blank" style="text-decoration: none; color: inherit;">
+                <i class="bi bi-twitter"></i>
+            </a>
+        </div>
+    </div>
+</footer>
+
+<!-- LOGOUT MODAL -->
+<div class="modal fade" id="logoutModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content text-center p-4">
+            <i class="bi bi-box-arrow-right text-danger" style="font-size: 3rem;"></i>
+            <h5 class="mt-3 fw-bold">Logging Out...</h5>
+            <p>Please wait...</p>
+        </div>
+    </div>
+</div>
+
+<!-- JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+/* ========== AUTO SET ACTIVE NAVBAR FOR STOCK PAGE ========== */
+document.getElementById("dashboardDropdown").innerText = "Stock Overview";
+
+document.querySelectorAll(".dropdown-item").forEach(item => {
+    if (item.innerText.trim() === "Stock Overview") {
+        item.classList.add("active-page");
+    }
+});
+
+/* ========== DARK MODE SCRIPT ========== */
+const htmlEl = document.documentElement;
+const darkModeBtn = document.getElementById('darkModeToggle');
+const darkIcon = document.getElementById('darkModeIcon');
+
+darkModeBtn.addEventListener('click', () => {
+    const isDark = htmlEl.getAttribute('data-bs-theme') === 'dark';
+    const newTheme = isDark ? 'light' : 'dark';
+    htmlEl.setAttribute('data-bs-theme', newTheme);
+    darkIcon.className = newTheme === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+    localStorage.setItem('theme', newTheme);
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+    const stored = localStorage.getItem('theme');
+    if (stored) {
+        htmlEl.setAttribute('data-bs-theme', stored);
+        darkIcon.className = stored === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+    }
+    loadStock();
+});
+
+/* ========== LOGOUT ========== */
+function handleLogout() {
+    const modal = new bootstrap.Modal(document.getElementById('logoutModal'));
+    modal.show();
+    setTimeout(() => location.href = "index.html", 1800);
+}
+
+/* ========== STOCK CRUD ========== */
+let stockItems = JSON.parse(localStorage.getItem("stockItems")) || [];
+let editingIndex = null;
+let deletingIndex = null;
+
+function showPopup(el) {
+    document.getElementById("popupBg").classList.add("show");
+    el.classList.add("show");
+}
+
+function hidePopup(el) {
+    document.getElementById("popupBg").classList.remove("show");
+    el.classList.remove("show");
+}
+
+/* ADD ITEM */
+function openAddItemPopup() {
+    document.getElementById("addError").style.display = "none";
+    showPopup(document.getElementById("addItemPopup"));
+}
+
+function closeAddItemPopup() {
+    hidePopup(document.getElementById("addItemPopup"));
+}
+
+function addItem() {
+    let name = document.getElementById("newItemName").value.trim();
+    let category = document.getElementById("newCategory").value.trim();
+    let status = document.getElementById("newStatus").value;
+
+    if (!name || !category) {
+        document.getElementById("addError").style.display = "block";
+        return;
+    }
+
+    stockItems.push({ name, category, status });
+    localStorage.setItem("stockItems", JSON.stringify(stockItems));
+
+    closeAddItemPopup();
+    loadStock();
+    showSuccess("Item Added Successfully!");
+}
+
+/* EDIT */
+function editItem(index) {
+    editingIndex = index;
+    let item = stockItems[index];
+    document.getElementById("editItemName").value = item.name;
+    document.getElementById("editCategory").value = item.category;
+    document.getElementById("editStatus").value = item.status;
+
+    showPopup(document.getElementById("editItemPopup"));
+}
+
+function closeEditItemPopup() {
+    hidePopup(document.getElementById("editItemPopup"));
+}
+
+function saveEditItem() {
+    let name = document.getElementById("editItemName").value.trim();
+    let category = document.getElementById("editCategory").value.trim();
+    let status = document.getElementById("editStatus").value;
+
+    if (!name || !category) {
+        document.getElementById("editError").style.display = "block";
+        return;
+    }
+
+    stockItems[editingIndex] = { name, category, status };
+    localStorage.setItem("stockItems", JSON.stringify(stockItems));
+
+    closeEditItemPopup();
+    loadStock();
+    showSuccess("Item Updated Successfully!");
+}
+
+/* DELETE */
+function confirmDeleteItem(index) {
+    deletingIndex = index;
+    showPopup(document.getElementById("deleteItemPopup"));
+}
+
+function closeDeleteItemPopup() {
+    hidePopup(document.getElementById("deleteItemPopup"));
+}
+
+document.getElementById("confirmDeleteItemBtn").onclick = function () {
+    stockItems.splice(deletingIndex, 1);
+    localStorage.setItem("stockItems", JSON.stringify(stockItems));
+    closeDeleteItemPopup();
+    loadStock();
+    showSuccess("Item Deleted Successfully!");
+};
+
+/* SUCCESS */
+function showSuccess(msg) {
+    let popup = document.getElementById("successPopup");
+    document.getElementById("successText").innerText = msg;
+    showPopup(popup);
+    setTimeout(() => hidePopup(popup), 1200);
+}
+
+/* LOAD TABLE */
+function loadStock() {
+    let tbody = document.getElementById("stockTableBody");
+    tbody.innerHTML = "";
+
+    stockItems.forEach((i, index) => {
+        let statusClass =
+            i.status === "available"
+                ? "status-available"
+                : i.status === "maintenance"
+                ? "status-maintenance"
+                : "status-reserved";
+
+        tbody.innerHTML += `
+        <tr>
+            <td>${index + 1}</td>
+            <td>${i.name}</td>
+            <td>${i.category}</td>
+            <td><span class="status-badge ${statusClass}">${i.status}</span></td>
+            <td>
+                <button class="btn-edit btn-sm" onclick="editItem(${index})"><i class="bi bi-pencil"></i></button>
+                <button class="btn-delete btn-sm" onclick="confirmDeleteItem(${index})"><i class="bi bi-trash"></i></button>
+            </td>
+        </tr>
+        `;
+    });
+}
+
+/* SEARCH */
+document.getElementById("searchItem").addEventListener("input", function () {
+    let term = this.value.toLowerCase();
+    document.querySelectorAll("#stockTableBody tr").forEach(row => {
+        let name = row.cells[1].innerText.toLowerCase();
+        let category = row.cells[2].innerText.toLowerCase();
+        row.style.display = name.includes(term) || category.includes(term) ? "" : "none";
+    });
+});
+</script>
+
+</body>
+</html>
